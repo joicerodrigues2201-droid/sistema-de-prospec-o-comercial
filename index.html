@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inteligência Comercial</title>
+    <style>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .nav {
+            background: white;
+            padding: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-buttons {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .nav-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-header h2 {
+            font-size: 28px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-primary {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .cadence-step {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .integration-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .integration-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .integration-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .connected {
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Sistema de Inteligência Comercial</h1>
+        <p>Automatize suas vendas com cadências inteligentes</p>
+    </div>
+
+    <div class="nav">
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="showSection('dashboard')">📊 Dashboard</button>
+            <button class="nav-btn" onclick="showSection('leads')">👥 Leads</button>
+            <button class="nav-btn" onclick="showSection('cadences')">📅 Cadências</button>
+            <button class="nav-btn" onclick="showSection('campaigns')">🚀 Campanhas</button>
+            <button class="nav-btn" onclick="showSection('settings')">⚙️ Configurações</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard -->
+        <div id="dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total de Leads</h3>
+                    <div class="value" id="totalLeads">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Cadências Ativas</h3>
+                    <div class="value" id="totalCadences">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Campanhas</h3>
+                    <div class="value" id="totalCampaigns">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Taxa de Resposta</h3>
+                    <div class="value">12%</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 20px;">Status das Integrações</h3>
+                
+                <div class="integration-card">
+                    <div class="integration-info">
+                        <div class="integration-icon" id="whatsappIcon">📱</div>
+                        <div>
+                            <div style="font-weight: 600;">WhatsApp</div>
+                            <div style="font-size: 14px; color: #666;" id="whatsappStatus">Desconectado</div>
+                        </div>
+                    </div>
+                    <span class="badge badge-primary" id="whatsappBadge">○ Inativo</span>
+                </div>
+
+                <div class="integration-card">
+                    <div class="integration-info">
+                        <div class="integration-icon" id="emailIcon">✉️</div>
+                        <div>
+                            <div style="font-weight: 600;">Email (SMTP)</div>
+                            <div style="font-size: 14px; color: #666;" id="emailStatus">Desconectado</div>
+                        </div>
+                    </div>
+                    <span class="badge badge-primary" id="emailBadge">○ Inativo</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leads -->
+        <div id="leads" class="content-section">
+            <div class="section-header">
+                <h2>Gerenciar Leads</h2>
+                <button class="btn btn-primary" onclick="openLeadModal()">📥 Importar Planilha</button>
+            </div>
+
+            <table id="leadsTable">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th>Empresa</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="leadsTableBody">
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div>📋</div>
+                            <p>Nenhum lead importado. Clique em "Importar Planilha" para começar.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cadências -->
+        <div id="cadences" class="content-section">
+            <div class="section-header">
+                <h2>Cadências de Vendas</h2>
+                <button class="btn btn-primary" onclick="openCadenceModal()">➕ Nova Cadência</button>
+            </div>
+
+            <div id="cadencesList"></div>
+        </div>
+
+        <!-- Campanhas -->
+        <div id="campaigns" class="content-section">
+            <div class="section-header">
+                <h2>Campanhas Ativas</h2>
+                <button class="btn btn-primary" onclick="openCampaignModal()">➕ Nova Campanha</button>
+            </div>
+
+            <div id="campaignsList"></div>
+        </div>
+
+        <!-- Configurações -->
+        <div id="settings" class="content-section">
+            <h2 style="margin-bottom: 25px;">Configurações de Integração</h2>
+
+            <div class="card">
+                <h3 style="margin-bottom: 15px;">WhatsApp Business API</h3>
+                <p style="color: #666; margin-bottom: 20px;">Conecte seu WhatsApp para enviar mensagens automáticas</p>
+                <button class="btn btn-success" onclick="connectWhatsApp()">Conectar WhatsApp</button>
+                <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 8px;">
+                    <strong>💡 Dica:</strong> Para produção, recomendamos usar Evolution API ou WhatsApp Business API oficial
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 15px;">Servidor SMTP (Email)</h3>
+                <p style="color: #666; margin-bottom: 20px;">Configure seu servidor de email para envios automáticos</p>
+                <button class="btn btn-primary" onclick="connectEmail()">Configurar SMTP</button>
+                <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 8px;">
+                    <strong>💡 Dica:</strong> Use Gmail App Password, SendGrid ou AWS SES para melhor entregabilidade
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Import Leads -->
+    <div id="leadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Importar Leads</h3>
+            </div>
+            <div style="border: 2px dashed #ccc; padding: 40px; text-align: center; border-radius: 8px;">
+                <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+                <p style="margin-bottom: 20px;">Arraste sua planilha Excel ou clique para selecionar</p>
+                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange=onchange="handleFileUpload>
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Selecionar Arquivo</button>
+                <p style="font-size: 12px; color: #999; margin-top: 15px;">Formatos aceitos: .xlsx, .xls, .csv</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: #e9ecef;" onclick="closeModal('leadModal')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cadência -->
+    <div id="cadenceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Criar Nova Cadência</h3>
+            </div>
+            <div class="form-group">
+                <label>Nome da Cadência</label>
+                <input type="text" id="cadenceName" placeholder="Ex: Cadência de Prospecção B2B">
+            </div>
+            <div class="form-group">
+                <label>Canal</label>
+                <select id="cadenceChannel">
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="email">Email</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Mensagem Dia 1</label>
+                <textarea id="cadenceMessage" rows="4" placeholder="Digite a mensagem..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: #e9ecef;" onclick="closeModal('cadenceModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveCadence()">Salvar Cadência</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Campanha -->
+    <div id="campaignModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Criar Nova Campanha</h3>
+            </div>
+            <div class="form-group">
+                <label>Nome da Campanha</label>
+                <input type="text" id="campaignName" placeholder="Ex: Prospecção Q1 2025">
+            </div>
+            <div class="form-group">
+                <label>Data de Início</label>
+                <input type="date" id="campaignDate">
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: #e9ecef;" onclick="closeModal('campaignModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveCampaign()">Criar Campanha</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let leads = [];
+        let cadences = [];
+        let campaigns = [];
+        let whatsappConnected = false;
+        let emailConnected = false;
+
+        function showSection(section) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(section).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function openLeadModal() {
+            document.getElementById('leadModal').classList.add('active');
+        }
+
+        function openCadenceModal() {
+            document.getElementById('cadenceModal').classList.add('active');
+        }
+
+        function openCampaignModal() {
+            document.getElementById('campaignModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function handleFileUpload() {
+            const newLeads = [
+                {name: 'João Silva', email: 'joao@empresa.com', phone: '+55 11 99999-0001', company: 'Tech Corp', status: 'novo'},
+                {name: 'Maria Santos', email: 'maria@startup.com', phone: '+55 11 99999-0002', company: 'StartUp XYZ', status: 'novo'},
+                {name: 'Pedro Costa', email: 'pedro@negocios.com', phone: '+55 11 99999-0003', company: 'Negócios Ltd', status: 'novo'}
+            ];
+            
+            leads.push(...newLeads);
+            updateLeadsTable();
+            updateStats();
+            closeModal('leadModal');
+            alert('✅ ' + newLeads.length + ' leads importados com sucesso!');
+        }
+
+        function updateLeadsTable() {
+            const tbody = document.getElementById('leadsTableBody');
+            if (leads.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div>📋</div><p>Nenhum lead importado.</p></td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = leads.map(lead => `
+                <tr>
+                    <td>${lead.name}</td>
+                    <td>${lead.email}</td>
+                    <td>${lead.phone}</td>
+                    <td>${lead.company}</td>
+                    <td><span class="badge badge-primary">${lead.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function saveCadence() {
+            const name = document.getElementById('cadenceName').value;
+            const channel = document.getElementById('cadenceChannel').value;
+            const message = document.getElementById('cadenceMessage').value;
+            
+            if (!name || !message) {
+                alert('⚠️ Preencha todos os campos');
+                return;
+            }
+            
+            cadences.push({name, channel, message, date: new Date().toLocaleDateString()});
+            updateCadencesList();
+            updateStats();
+            closeModal('cadenceModal');
+            alert('✅ Cadência criada com sucesso!');
+            
+            document.getElementById('cadenceName').value = '';
+            document.getElementById('cadenceMessage').value = '';
+        }
+
+        function updateCadencesList() {
+            const container = document.getElementById('cadencesList');
+            if (cadences.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div>📅</div><p>Nenhuma cadência criada.</p></div>';
+                return;
+            }
+            
+            container.innerHTML = cadences.map(c => `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">${c.name}</div>
+                        <span class="badge badge-success">${c.channel === 'whatsapp' ? '📱 WhatsApp' : '✉️ Email'}</span>
+                    </div>
+                    <div class="cadence-step">
+                        <strong>Dia 1:</strong> ${c.message}
+                    </div>
+                    <div style="font-size: 12px; color: #999; margin-top: 10px;">Criado em ${c.date}</div>
+                </div>
+            `).join('');
+        }
+
+        function saveCampaign() {
+            const name = document.getElementById('campaignName').value;
+            const date = document.getElementById('campaignDate').value;
+            
+            if (!name || !date) {
+                alert('⚠️ Preencha todos os campos');
+                return;
+            }
+            
+            campaigns.push({name, date, status: 'agendada', sent: 0, opened: 0, replied: 0});
+            updateCampaignsList();
+            updateStats();
+            closeModal('campaignModal');
+            alert('✅ Campanha criada com sucesso!');
+            
+            document.getElementById('campaignName').value = '';
+            document.getElementById('campaignDate').value = '';
+        }
+
+        function updateCampaignsList() {
+            const container = document.getElementById('campaignsList');
+            if (campaigns.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div>🚀</div><p>Nenhuma campanha ativa.</p></div>';
+                return;
+            }
+            
+            container.innerHTML = campaigns.map(c => `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">${c.name}</div>
+                        <span class="badge badge-primary">${c.status}</span>
+                    </div>
+                    <div style="margin-top: 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center;">
+                        <div>
+                            <div style="font-size: 24px; font-weight: bold;">${c.sent}</div>
+                            <div style="font-size: 12px; color: #999;">Enviados</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: bold;">${c.opened}</div>
+                            <div style="font-size: 12px; color: #999;">Abertos</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: bold;">${c.replied}</div>
+                            <div style="font-size: 12px; color: #999;">Respondidos</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function connectWhatsApp() {
+            whatsappConnected = true;
+            document.getElementById('whatsappStatus').textContent = 'Conectado';
+            document.getElementById('whatsappBadge').textContent = '✓ Ativo';
+            document.getElementById('whatsappBadge').className = 'badge badge-success';
+            document.getElementById('whatsappIcon').classList.add('connected');
+            alert('✅ WhatsApp conectado com sucesso!');
+        }
+
+        function connectEmail() {
+            emailConnected = true;
+            document.getElementById('emailStatus').textContent = 'Conectado';
+            document.getElementById('emailBadge').textContent = '✓ Ativo';
+            document.getElementById('emailBadge').className = 'badge badge-success';
+            document.getElementById('emailIcon').classList.add('connected');
+            alert('✅ Email conectado com sucesso!');
+        }
+
+        function updateStats() {
+  document.getElementById('totalLeads').textContent = leads.length;
+  document.getElementById('totalCadences').textContent = cadences.length;
+  document.getElementById('totalCampaigns').textContent = campaigns.length;
+}
+
+// === COLE AQUI ABAIXO ===
+
+// Google Sheets Import (substitui handleFileUpload)
+const GOOGLE_SHEETS_API_KEY = 'SUA_API_KEY_AQUI'; // Pegue em console.cloud.google.com
+async function importFromSheets(sheetId) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/Sheet1?key=${GOOGLE_SHEETS_API_KEY}`;
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const newLeads = data.values.slice(1).map(row => ({
+      name: row[0] || '', email: row[1] || '', phone: row[2] || '', 
+      company: row[3] || '', status: row[4] || 'novo'
+    })).filter(l => l.name);
+    leads.push(...newLeads);
+    updateLeadsTable();
+    updateStats();
+    alert(`${newLeads.length} leads importados!`);
+  } catch(e) {
+    alert('Erro: Verifique API Key/ID');
+  }
+}
+
+// WhatsApp Evolution API
+const EVO_URL = 'http://localhost:8080'; // Mude para seu IP
+const INSTANCE_KEY = 'default';
+async function connectWhatsApp() {
+  try {
+    await fetch(`${EVO_URL}/manager/connect/${INSTANCE_KEY}`);
+    whatsappConnected = true;
+    document.getElementById('whatsappStatus').textContent = 'Conectado ✅';
+    document.getElementById('whatsappBadge').textContent = 'Ativo';
+    document.getElementById('whatsappBadge').className = 'badge badge-success';
+    alert('Escaneie QR em localhost:8080!');
+  } catch(e) {
+    alert('Rode: docker run -d -p 8080:8080 atendai/evolution-api');
+  }
+}
+async function sendWhats(phone, msg) {
+  await fetch(`${EVO_URL}/message/sendText/${INSTANCE_KEY}`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({number: phone.replace(/[^0-9]/g,''), textMessage: {body: msg}})
+  });
+}
+
+// EmailJS
+emailjs.init("SUA_PUBLIC_KEY"); // De emailjs.com
+async function connectEmail() {
+  emailConnected = true;
+  document.getElementById('emailStatus').textContent = 'Conectado ✅';
+  document.getElementById('emailBadge').textContent = 'Ativo';
+  document.getElementById('emailBadge').className = 'badge badge-success';
+  alert('EmailJS pronto!');
+}
+function sendEmail(to, subject, body) {
+  emailjs.send('SERVICE_ID', 'TEMPLATE_ID', {to_email: to, subject, message: body})
+    .then(() => alert('Email enviado!'));
+}
+
+// Fechar modais
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('active');
+  });
+});
+
+// === FIM DO CÓDIGO ===
+
+    </script>
+</body>
+</html>
